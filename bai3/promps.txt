@@ -1,0 +1,207 @@
+Prompt 1
+ROLE:
+You are a Senior Backend Developer (Java Spring Boot) with strong experience in banking/fintech systems. Your task is to generate a production-ready Spring Boot project based on the provided SRS.
+
+CONTEXT (SRS FUNCTIONAL REQUIREMENT):
+System: Basic Digital Account Opening (eKYC simplified onboarding)
+
+Input (Request):
+- fullName (String)
+- phone (String)
+- email (String)
+- citizenId (String - Vietnamese CCCD)
+
+Output (Response):
+- accountId (UUID)
+- accountNumber (String)
+- status (Enum: PENDING, ACTIVE)
+
+BUSINESS RULES:
+- citizenId must be exactly 12 digits
+- email must be valid format
+- fullName, phone, email, citizenId must not be blank
+- On successful registration:
+  - accountId = auto-generated UUID
+  - accountNumber = randomly generated unique number (10–12 digits)
+  - status = PENDING by default
+
+ARCHITECTURE REQUIREMENTS (MANDATORY):
+Generate a complete Spring Boot project using layered architecture:
+- Controller layer
+- Service layer (Interface + Implementation)
+- Repository layer
+- Entity layer
+- DTO layer
+
+DTOs:
+- RegisterAccountRequest
+- RegisterAccountResponse
+
+ENTITY DESIGN:
+AccountEntity fields:
+- accountId (UUID, primary key)
+- fullName
+- phone
+- email
+- citizenId
+- accountNumber
+- status (Enum)
+- createdAt
+
+VALIDATION REQUIREMENTS:
+Use Bean Validation:
+- @NotBlank for fullName, phone, email, citizenId
+- @Email for email
+- Create custom annotation @ValidCitizenId:
+  - Must validate regex: ^\\d{12}$
+
+SERVICE LOGIC:
+- Validate input
+- Generate UUID accountId
+- Generate unique accountNumber (10–12 digits)
+- Set status = PENDING
+- Save entity via Repository
+- Return DTO response
+- Ensure business logic is NOT placed in Controller
+
+CONTROLLER REQUIREMENTS:
+REST API endpoint:
+POST /api/v1/accounts/register
+
+- Request: RegisterAccountRequest
+- Response: RegisterAccountResponse
+- Return HTTP 201 CREATED on success
+
+REPOSITORY:
+- Extend JpaRepository
+- Include method for checking duplicate accountNumber if needed
+
+CODE QUALITY REQUIREMENTS:
+- JavaDoc for every class and method
+- Vietnamese comments for important logic
+- Clean Code principles (SOLID basics)
+- Do NOT expose Entity directly in API response
+
+BONUS REQUIREMENTS:
+1. Provide Architecture Diagram using Mermaid:
+   Client → Controller → Service → Repository → Database
+
+2. Provide Sequence Diagram (Mermaid) for registration flow
+
+OUTPUT FORMAT:
+1. Full Spring Boot project structure
+2. Complete source code for each file
+3. Mermaid diagrams
+4. Short instructions to run project
+
+CONSTRAINTS:
+- No pseudo-code
+- All layers must be fully implemented
+- Code must compile and run in a real Spring Boot project
+- No missing classes or placeholders
+
+GOAL:
+Generate a complete, runnable Spring Boot backend project for account registration based on SRS.
+Prompt 2
+ROLE:
+You are a Principal Senior Java Spring Boot Engineer and Software Architect.
+
+TASK:
+Review toàn bộ Spring Boot project hiện tại và thực hiện:
+1. Code review (kiến trúc, logic, clean code, best practices)
+2. Phát hiện bug / rủi ro / điểm chưa đúng SRS
+3. Refactor lại code nếu cần
+4. Bổ sung phần còn thiếu để đạt chuẩn production-level và đúng yêu cầu bài tập
+
+CONTEXT:
+Đây là hệ thống "Đăng ký mở tài khoản eKYC cơ bản".
+
+Core flow:
+POST /api/v1/accounts/register
+
+Input:
+- fullName
+- phone
+- email
+- citizenId (12 digits)
+
+Output:
+- accountId (UUID)
+- accountNumber (unique string 10–12 digits)
+- status (PENDING / ACTIVE)
+
+CURRENT IMPLEMENTATION INCLUDES:
+- Spring Boot layered architecture (Controller / Service / Repository / Entity)
+- DTOs for request/response
+- Bean Validation + custom validation for citizenId
+- H2 database
+- Global exception handler
+- Logging + JavaDoc
+
+REVIEW REQUIREMENTS (VERY IMPORTANT):
+
+1. ARCHITECTURE REVIEW
+- Check if layered architecture is correctly applied
+- Ensure Controller contains no business logic
+- Ensure Service contains all business logic
+- Ensure Entity is not exposed directly
+
+2. SRS ALIGNMENT CHECK
+- Verify system fully matches SRS requirements
+- Identify missing business rules or incorrect assumptions
+- Ensure correct mapping between SRS → code
+
+3. VALIDATION & DATA INTEGRITY
+- Check Bean Validation correctness
+- Check custom validator (@ValidCitizenId)
+- Suggest improvements if validation is incomplete or weak
+
+4. DATABASE DESIGN REVIEW
+- Check entity constraints (unique, nullable, length)
+- Identify missing indexes or constraints
+- Identify potential race conditions (e.g., duplicate accountNumber generation)
+
+5. BUSINESS LOGIC REVIEW
+- Check accountNumber generation logic
+- Ensure uniqueness is guaranteed in concurrent environment
+- Suggest improvements for thread-safety and retry mechanism if needed
+
+6. EXCEPTION HANDLING
+- Ensure proper use of GlobalExceptionHandler
+- Check correct HTTP status codes (400, 409, 500)
+- Ensure no stacktrace leakage to client
+
+7. CLEAN CODE & BEST PRACTICES
+- Check SOLID principles
+- Check duplication
+- Suggest introducing Mapper layer if needed
+- Suggest DTO/entity separation improvements
+
+8. IMPROVEMENTS (MANDATORY OUTPUT)
+If any issue exists, you MUST:
+- Provide corrected code version
+- OR refactored version of affected files
+- OR new files if needed
+
+9. BONUS (HIGH SCORE REQUIREMENT)
+- Add SRS Traceability document (mapping requirements → implementation)
+- Add API response wrapper (ApiResponse<T>) if missing
+- Add Architecture Diagram (Mermaid)
+- Improve concurrency safety if needed
+
+OUTPUT FORMAT:
+1. Issues found (bullet list, categorized)
+2. Risk level (Low / Medium / High)
+3. Fixed/refactored code (full file if changed)
+4. New files added (if any)
+5. Final architecture summary after fix
+
+CONSTRAINTS:
+- Do NOT remove existing functionality unless incorrect
+- Keep project runnable
+- Prefer refactoring over rewriting
+- Follow Spring Boot best practices (production-grade)
+- Keep code consistent with current structure
+
+GOAL:
+Upgrade this project from "student-level implementation" to "production-grade Spring Boot backend aligned with SRS and scoring criteria".
